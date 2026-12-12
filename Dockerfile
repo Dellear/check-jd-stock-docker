@@ -11,7 +11,6 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
     && apk upgrade \
     && apk add --no-cache -f bash \
                             tzdata \
-                            curl \
                             nodejs \
                             npm \
                             git \
@@ -19,9 +18,6 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
     && echo $TZ > /etc/timezone \
     && git clone "$REPO_URL" /workspace \
     && npm config set registry https://registry.npmmirror.com \
-    && cd /workspace/scripts \
-    && npm install \
-    && npm cache clean --force \
     && rm -rf /var/cache/apk/* \
     && chmod +x /entrypoint.sh
 WORKDIR /workspace
