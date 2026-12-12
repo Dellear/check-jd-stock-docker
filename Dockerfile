@@ -16,6 +16,10 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
                             npm \
     && ln -sf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone \
+    && npm config set registry https://registry.npmmirror.com \
+    && cd /workspace/scripts \
+    && npm install \
+    && npm cache clean --force \
     && rm -rf /var/cache/apk/* \
     && chmod +x /workspace/entrypoint.sh
 WORKDIR /workspace
