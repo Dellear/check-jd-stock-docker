@@ -5,17 +5,16 @@ set -e
 echo -e "更新代码：${REPO_URL}"
 cd /workspace
 git remote set-url origin "${REPO_URL}"
-OLD_HEAD=$(git rev-parse HEAD)
-if git pull; then
-  # 依赖有变化时才重新安装
-  if ! git diff --quiet "${OLD_HEAD}" HEAD -- scripts/package.json scripts/package-lock.json; then
-    echo -e "依赖有变化，执行 npm install"
-    (cd /workspace/scripts && npm install && npm cache clean --force) || echo -e "npm install 失败"
-  fi
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+# 拉取远程代码后强制重置，丢弃容器内对已跟踪文件的修改（未跟踪的 config、node_modules 不受影响）
+if git fetch origin "${BRANCH}" && git reset --hard "origin/${BRANCH}"; then
   echo -e "代码已更新到 $(git log -1 --format='%h %s')\n"
 else
   echo -e "代码更新失败，继续使用现有代码\n"
 fi
+
+echo -e "安装 npm 依赖"
+(cd /workspace/scripts && npm install && npm cache clean --force) || echo -e "npm install 失败\n"
 
 # 确保 config 目录存在
 mkdir -p /workspace/config
