@@ -1,6 +1,22 @@
 #!/bin/bash
 set -e
 
+# 启动时先更新代码，失败不影响容器启动
+echo -e "更新代码：${REPO_URL}"
+cd /workspace
+git remote set-url origin "${REPO_URL}"
+OLD_HEAD=$(git rev-parse HEAD)
+if git pull; then
+  # 依赖有变化时才重新安装
+  if ! git diff --quiet "${OLD_HEAD}" HEAD -- scripts/package.json scripts/package-lock.json; then
+    echo -e "依赖有变化，执行 npm install"
+    (cd /workspace/scripts && npm install && npm cache clean --force) || echo -e "npm install 失败"
+  fi
+  echo -e "代码已更新到 $(git log -1 --format='%h %s')\n"
+else
+  echo -e "代码更新失败，继续使用现有代码\n"
+fi
+
 # 确保 config 目录存在
 mkdir -p /workspace/config
 
@@ -13,9 +29,9 @@ fi
 
 # 检查并初始化 .env 文件
 if [ ! -f /workspace/config/.env ]; then
-  if [ -f /workspace/config/.env.example ]; then
+  if [ -f /workspace/config-example/.env.example ]; then
     echo -e "检测到 .env.example 但不存在 .env 文件，自动创建 .env"
-    cp /workspace/config/.env.example /workspace/config/.env
+    cp /workspace/config-example/.env.example /workspace/config/.env
     echo -e "已创建 .env 文件，请修改其中的配置\n"
   else
     echo -e "警告：未找到 .env 配置文件，通知功能可能无法正常工作\n"
