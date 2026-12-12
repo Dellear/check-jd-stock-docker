@@ -11,7 +11,6 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
     && apk add --no-cache -f bash \
                             tzdata \
                             curl \
-                            nano \
                             nodejs \
                             npm \
     && ln -sf /usr/share/zoneinfo/$TZ /etc/localtime \
