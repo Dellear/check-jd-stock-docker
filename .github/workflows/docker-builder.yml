@@ -32,13 +32,16 @@ jobs:
         name: Build and push
         id: docker_build
         uses: docker/build-push-action@v7
+        env:
+          GITEE_SSH_KEY: ${{ secrets.GITEE_SSH_KEY }}
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          secrets: |
-            gitee_ssh_key=${{ secrets.GITEE_SSH_KEY }}
+          # 私钥是多行内容，secrets 输入会按行拆分，改为通过环境变量传入
+          secret-envs: |
+            gitee_ssh_key=GITEE_SSH_KEY
           tags: |
             dellear/check-jd-stock:alpine
             dellear/check-jd-stock:latest
