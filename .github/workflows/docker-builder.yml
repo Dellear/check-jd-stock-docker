@@ -37,6 +37,8 @@ jobs:
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          secrets: |
+            gitee_ssh_key=${{ secrets.GITEE_SSH_KEY }}
           tags: |
             dellear/check-jd-stock:alpine
             dellear/check-jd-stock:latest
